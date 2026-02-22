@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>M. Huy — Kayazumi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,300;0,600;1,300&family=JetBrains+Mono:wght@300;400;600&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --border: #1e2230;
+      --accent: #4fffb0;
+      --accent2: #7c6af7;
+      --accent3: #ff6b6b;
+      --text: #dde3f0;
+      --muted: #6b7592;
+      --card: #13161f;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s;
+      mix-blend-mode: exclusion;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.15s ease;
+      mix-blend-mode: exclusion;
+      opacity: 0.5;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* Grid lines */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(78,255,176,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(78,255,176,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 8vw;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(78,255,176,0.08) 0%, transparent 70%);
+      top: -100px; right: -100px;
+      pointer-events: none;
+      animation: pulse 6s ease-in-out infinite;
+    }
+
+    .hero-glow2 {
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(124,106,247,0.07) 0%, transparent 70%);
+      bottom: 100px; left: -50px;
+      pointer-events: none;
+      animation: pulse 8s ease-in-out infinite reverse;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.7; }
+    }
+
+    .hero-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.2s;
+    }
+
+    .hero-tag::before { content: '> '; }
+
+    .hero-name {
+      font-family: 'Noto Serif Display', serif;
+      font-weight: 600;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.4s;
+    }
+
+    .hero-name .accent { color: var(--accent); font-style: italic; font-weight: 300; }
+
+    .hero-alias {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      color: var(--muted);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.6s;
+    }
+
+    .hero-alias span { color: var(--accent2); }
+
+    .hero-desc {
+      max-width: 540px;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #8a93b0;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.8s;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 1s;
+    }
+
+    .btn {
+      padding: 0.8rem 2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: all 0.3s;
+      cursor: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(78,255,176,0.4);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: transparent;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 3rem;
+      left: 8vw;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 1.4s;
+    }
+
+    .scroll-line {
+      width: 40px;
+      height: 1px;
+      background: var(--muted);
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollLine {
+      0%, 100% { width: 40px; }
+      50% { width: 70px; }
+    }
+
+    /* ========== SECTIONS ========== */
+    section {
+      padding: 6rem 8vw;
+      position: relative;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Noto Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.1;
+      margin-bottom: 3rem;
+      letter-spacing: -0.02em;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      margin-bottom: 1rem;
+      width: 80px;
+    }
+
+    /* ========== INTERESTS GRID ========== */
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .interest-item {
+      background: var(--card);
+      padding: 1.8rem;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .interest-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(78,255,176,0.05), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .interest-item:hover::before { opacity: 1; }
+    .interest-item:hover { background: #161922; }
+
+    .interest-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+    }
+
+    .interest-text {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    /* ========== SKILLS ========== */
+    .skills-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .skills-layout { grid-template-columns: 1fr; }
+    }
+
+    .skill-group {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 2rem;
+      position: relative;
+    }
+
+    .skill-group-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .skill-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    .skill-item:last-child { border-bottom: none; }
+    .skill-item:hover { color: var(--accent); }
+
+    .skill-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      flex-shrink: 0;
+    }
+
+    /* ========== FOCUS ========== */
+    .focus-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .focus-item {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      align-items: start;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+
+    .focus-item:hover .focus-text { color: var(--accent); transform: translateX(8px); }
+
+    .focus-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      padding-top: 0.2rem;
+    }
+
+    .focus-text {
+      font-size: 1.1rem;
+      line-height: 1.4;
+      transition: all 0.3s;
+    }
+
+    /* ========== PRINCIPLES ========== */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .principles-grid { grid-template-columns: 1fr; }
+    }
+
+    .principle-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s;
+    }
+
+    .principle-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+
+    .principle-card:hover::after { width: 100%; }
+    .principle-card:hover { border-color: rgba(78,255,176,0.3); }
+
+    .principle-icon {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .principle-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .principle-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ========== GITHUB CARD ========== */
+    .github-section {
+      padding: 4rem 8vw;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .github-card {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      max-width: 700px;
+    }
+
+    @media (max-width: 600px) {
+      .github-card { flex-direction: column; gap: 1.5rem; }
+    }
+
+    .github-avatar {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      object-fit: cover;
+      flex-shrink: 0;
+      filter: grayscale(30%);
+      transition: filter 0.3s;
+    }
+
+    .github-avatar:hover { filter: grayscale(0%); }
+
+    .github-info { flex: 1; }
+
+    .github-name {
+      font-family: 'Noto Serif Display', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .github-bio {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .github-stats {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .github-stat {
+      text-align: center;
+    }
+
+    .github-stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.2rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .github-stat-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      padding: 3rem 8vw;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: gap;
+      gap: 1rem;
+    }
+
+    .footer-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .footer-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      transition: opacity 0.2s;
+    }
+
+    .footer-link:hover { opacity: 0.7; }
+
+    /* ========== ANIMATIONS ========== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== ORG BADGE ========== */
+    .org-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(78,255,176,0.06);
+      border: 1px solid rgba(78,255,176,0.2);
+      padding: 0.4rem 1rem;
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      margin-top: 1rem;
+    }
+
+    /* ========== NAV ========== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.5rem 8vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      transition: color 0.2s;
+      cursor: none;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">KAYAZUMI</div>
+  <ul class="nav-links">
+    <li><a href="#about">Giới thiệu</a></li>
+    <li><a href="#skills">Kỹ năng</a></li>
+    <li><a href="#focus">Định hướng</a></li>
+    <li><a href="#github">GitHub</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<div class="hero" id="about">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-tag">Giáo viên · Nhà nghiên cứu AI · Thiết kế nội dung giáo dục</div>
+  <h1 class="hero-name">M. <span class="accent">Huy</span></h1>
+  <div class="hero-alias">aka <span>Kayazumi</span> — HCMUE, TP. Hồ Chí Minh</div>
+  <p class="hero-desc">
+    Làm việc tại giao điểm của Giáo dục Khoa học Máy tính, Nghiên cứu AI và Phân tích Hệ thống. 
+    Tập trung vào thiết kế tài liệu học tập có cấu trúc, mô hình giảng dạy tích hợp AI và hướng dẫn lập trình thực tiễn dựa trên nguồn dữ liệu đã được xác minh.
+  </p>
+  <div class="hero-cta">
+    <a href="https://github.com/Kayazumi" target="_blank" class="btn btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub Profile
+    </a>
+    <a href="https://online.hcmue.edu.vn/" target="_blank" class="btn btn-secondary">HCMUE →</a>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    CUỘN XUỐNG
+  </div>
+</div>
+
+<!-- Interests -->
+<section>
+  <div class="section-label reveal">Lĩnh vực nghiên cứu</div>
+  <h2 class="section-title reveal">Quan tâm chuyên môn</h2>
+  <div class="divider reveal"></div>
+
+  <div class="interests-grid reveal">
+    <div class="interest-item">
+      <div class="interest-num">01</div>
+      <div class="interest-text">Trí tuệ nhân tạo trong Giáo dục</div>
+    </div>
+    <div class="interest-item">
+      <div class="interest-num">02</div>
+      <div class="interest-text">Phương pháp giảng dạy hỗ trợ bởi AI</div>
+    </div>
+    <div class="interest-item">
+      <div class="interest-num">03</div>
+      <div class="interest-text">Sư phạm Scratch & Lập trình nhập môn</div>
+    </div>
+    <div class="interest-item">
+      <div class="interest-num">04</div>
+      <div class="interest-text">Mô hình hóa dữ liệu & Chuẩn hóa Use Case</div>
+    </div>
+    <div class="interest-item">
+      <div class="interest-num">05</div>
+      <div class="interest-text">Xử lý số lớn trong lập trình (C++, Python, C#)</div>
+    </div>
+    <div class="interest-item">
+      <div class="interest-num">06</div>
+      <div class="interest-text">Kể chuyện kỹ thuật số & Thiết kế giảng dạy</div>
+    </div>
+    <div class="interest-item">
+      <div class="interest-num">07</div>
+      <div class="interest-text">Thực hành Mạng máy tính & Cấu hình hệ thống</div>
+    </div>
+  </div>
+</section>
+
+<!-- Skills -->
+<section id="skills" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="section-label reveal">Năng lực kỹ thuật</div>
+  <h2 class="section-title reveal">Kỹ năng</h2>
+  <div class="divider reveal"></div>
+
+  <div class="skills-layout">
+    <div class="skill-group reveal">
+      <div class="skill-group-title">🍁 Ngôn ngữ lập trình</div>
+      <div class="skill-item"><div class="skill-dot"></div> C++</div>
+      <div class="skill-item"><div class="skill-dot"></div> PHP</div>
+      <div class="skill-item"><div class="skill-dot"></div> C#</div>
+      <div class="skill-item"><div class="skill-dot"></div> HTML + CSS + JavaScript</div>
+      <div class="skill-item"><div class="skill-dot"></div> SQL</div>
+    </div>
+
+    <div class="skill-group reveal">
+      <div class="skill-group-title">🌵 Công cụ</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent3)"></div> Git</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent3)"></div> VS Code</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent3)"></div> Visual Studio</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent3)"></div> Cursor</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent3)"></div> Antigravity 🐍</div>
+    </div>
+
+    <div class="skill-group reveal">
+      <div class="skill-group-title">🌱 Lĩnh vực kỹ thuật</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent)"></div> Phân tích & Thiết kế hệ thống</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent)"></div> Mô hình học tập hỗ trợ AI</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent)"></div> Lập trình AI với Scratch</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent)"></div> Kỹ thuật nội dung giáo dục</div>
+      <div class="skill-item"><div class="skill-dot" style="background:var(--accent)"></div> Git & Cấu trúc tài liệu</div>
+    </div>
+  </div>
+</section>
+
+<!-- Current Focus -->
+<section id="focus">
+  <div class="section-label reveal">Hiện tại</div>
+  <h2 class="section-title reveal">Định hướng nghiên cứu</h2>
+  <div class="divider reveal"></div>
+
+  <div class="focus-list">
+    <div class="focus-item reveal">
+      <div class="focus-num">01</div>
+      <div class="focus-text">Ứng dụng AI vào chương trình giáo dục phổ thông</div>
+    </div>
+    <div class="focus-item reveal">
+      <div class="focus-num">02</div>
+      <div class="focus-text">Chuẩn hóa thực hành mô hình hệ thống trong giảng dạy</div>
+    </div>
+    <div class="focus-item reveal">
+      <div class="focus-num">03</div>
+      <div class="focus-text">Phát triển các tình huống thực nghiệm AI có thể tái hiện trong lớp học</div>
+    </div>
+    <div class="focus-item reveal">
+      <div class="focus-num">04</div>
+      <div class="focus-text">Nâng cao tư duy tính toán thông qua các bài tập có cấu trúc</div>
+    </div>
+  </div>
+</section>
+
+<!-- Principles -->
+<section style="background: var(--surface); border-top: 1px solid var(--border);">
+  <div class="section-label reveal">Phương châm</div>
+  <h2 class="section-title reveal">Nguyên tắc làm việc</h2>
+  <div class="divider reveal"></div>
+
+  <div class="principles-grid">
+    <div class="principle-card reveal">
+      <div class="principle-icon">📊</div>
+      <div class="principle-title">Dựa trên bằng chứng</div>
+      <div class="principle-desc">Mọi thông tin đều được xây dựng trên dữ liệu đã xác minh, không suy đoán.</div>
+    </div>
+    <div class="principle-card reveal">
+      <div class="principle-icon">🚫</div>
+      <div class="principle-title">Không suy đoán dữ liệu</div>
+      <div class="principle-desc">Chỉ trình bày những gì có thể kiểm chứng được. Không thêm thắt thông tin không có căn cứ.</div>
+    </div>
+    <div class="principle-card reveal">
+      <div class="principle-icon">🔷</div>
+      <div class="principle-title">Rõ ràng cấu trúc</div>
+      <div class="principle-desc">Tổ chức nội dung logic, có hệ thống — từ tài liệu học thuật đến mã nguồn.</div>
+    </div>
+    <div class="principle-card reveal">
+      <div class="principle-icon">⚖️</div>
+      <div class="principle-title">Khách quan & trung lập</div>
+      <div class="principle-desc">Giao tiếp kỹ thuật được thực hiện theo phong cách trung lập, không thiên vị.</div>
+    </div>
+  </div>
+</section>
+
+<!-- GitHub -->
+<div class="github-section" id="github">
+  <div class="section-label reveal">Mã nguồn mở</div>
+  <h2 class="section-title reveal" style="margin-bottom: 2rem;">GitHub</h2>
+
+  <div class="github-card reveal">
+    <img src="https://avatars.githubusercontent.com/u/185065183?v=4" alt="Kayazumi avatar" class="github-avatar"/>
+    <div class="github-info">
+      <div class="github-name">Minh Huy — Kayazumi</div>
+      <div class="github-bio">Sinh viên SPTIN tại HCMUE</div>
+      <div class="github-stats">
+        <div class="github-stat">
+          <div class="github-stat-num">11</div>
+          <div class="github-stat-label">Repos</div>
+        </div>
+        <div class="github-stat">
+          <div class="github-stat-num">1</div>
+          <div class="github-stat-label">Followers</div>
+        </div>
+        <div class="github-stat">
+          <div class="github-stat-num">1</div>
+          <div class="github-stat-label">Following</div>
+        </div>
+      </div>
+      <a href="https://github.com/Kayazumi" target="_blank" class="btn btn-primary" style="font-size:0.75rem; padding: 0.6rem 1.5rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        Xem GitHub
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-name">© 2026 M. Huy (Kayazumi) — HCMUE</div>
+  <a href="https://github.com/Kayazumi" target="_blank" class="footer-link">github.com/Kayazumi ↗</a>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 5 + 'px';
+    cursor.style.top = my - 5 + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx - 18) * 0.12;
+    ry += (my - ry - 18) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
